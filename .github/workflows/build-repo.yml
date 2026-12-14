@@ -1,0 +1,67 @@
+name: Build Arch Repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update system and setup builder user
+        run: |
+          pacman -Syu --noconfirm
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chown -R builder:builder "${GITHUB_WORKSPACE}"
+
+      - name: Build packages
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/_repo/x86_64"
+          for dir in "${GITHUB_WORKSPACE}"/*/; do
+            [ -f "${dir}PKGBUILD" ] || continue
+            echo "::group::Building $(basename "$dir")"
+            su - builder -c "cd '${dir}' && makepkg -s --noconfirm"
+            cp "${dir}"*.pkg.tar.zst "${GITHUB_WORKSPACE}/_repo/x86_64/"
+            echo "::endgroup::"
+          done
+
+      - name: Create pacman repository database
+        run: |
+          cd "${GITHUB_WORKSPACE}/_repo/x86_64"
+          repo-add memus.db.tar.gz *.pkg.tar.zst
+          # Replace symlinks with regular files for GitHub Pages compatibility
+          rm -f memus.db memus.files
+          cp memus.db.tar.gz memus.db
+          cp memus.files.tar.gz memus.files
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_repo"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

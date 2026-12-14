@@ -1,0 +1,58 @@
+# Maintainer: memus
+
+pkgname=brother-mfc-b7810dw
+pkgver=4.1.1
+pkgrel=1
+pkgdesc="LPR and CUPS driver for the Brother MFC-B7810DW printer"
+arch=('x86_64' 'i686')
+url="https://support.brother.com/"
+license=('GPL-2.0-or-later' 'LicenseRef-Brother')
+depends=('cups' 'ghostscript' 'perl')
+backup=('opt/brother/Printers/MFCB7810DW/inf/brMFCB7810DWrc')
+options=('!strip' '!debug')
+source=('data.tar.xz')
+sha256sums=('dabe6c90360a1d99a3b172f6611f47d660cc1d66e2d268a4c7d2659a6819a361')
+
+package() {
+  local _printer="MFCB7810DW"
+  local _base="/opt/brother/Printers/${_printer}"
+
+  cp -r --preserve=mode,timestamps "${srcdir}/opt" "${pkgdir}/"
+  cp -r --preserve=mode,timestamps "${srcdir}/etc" "${pkgdir}/"
+  cp -r --preserve=mode,timestamps "${srcdir}/var" "${pkgdir}/"
+
+  chmod 755 "${pkgdir}/var/spool/lpd/${_printer}"
+
+  # Architecture-specific binaries (rawtobr3, brprintconflsr3)
+  ln -s "${CARCH}/rawtobr3" "${pkgdir}${_base}/lpd/rawtobr3"
+  ln -s "${CARCH}/brprintconflsr3" "${pkgdir}${_base}/lpd/brprintconflsr3"
+
+  # Configuration symlinks
+  install -d "${pkgdir}/etc/opt/brother/Printers/${_printer}/inf"
+  install -d "${pkgdir}${_base}/lpd/inf"
+  ln -s "${_base}/inf/br${_printer}rc" "${pkgdir}/etc/opt/brother/Printers/${_printer}/inf/br${_printer}rc"
+  ln -s "${_base}/inf/br${_printer}rc" "${pkgdir}${_base}/lpd/inf/br${_printer}rc"
+
+  # CLI configuration wrapper
+  install -d "${pkgdir}/usr/bin"
+  cat << EOF > "${pkgdir}/usr/bin/brprintconflsr3_${_printer}"
+#!/bin/sh
+exec ${_base}/lpd/brprintconflsr3 -P ${_printer} "\$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/brprintconflsr3_${_printer}"
+
+  # CUPS filter and PPD
+  install -d "${pkgdir}/usr/lib/cups/filter"
+  ln -s "${_base}/cupswrapper/lpdwrapper" \
+    "${pkgdir}/usr/lib/cups/filter/brother_lpdwrapper_${_printer}"
+
+  install -d "${pkgdir}/usr/share/cups/model"
+  ln -s "${_base}/cupswrapper/brother-${_printer}-cups-en.ppd" \
+    "${pkgdir}/usr/share/cups/model/brother-${_printer}-cups-en.ppd"
+
+  # Licenses
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  ln -s "${_base}/LICENSE_ENG.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE_ENG.txt"
+  ln -s "${_base}/LICENSE_JPN.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE_JPN.txt"
+  ln -s "${_base}/cupswrapper/Copying" "${pkgdir}/usr/share/licenses/${pkgname}/Copying"
+}

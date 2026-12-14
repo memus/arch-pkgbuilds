@@ -1,0 +1,19 @@
+pkgbase = brother-mfc-b7810dw
+	pkgdesc = LPR and CUPS driver for the Brother MFC-B7810DW printer
+	pkgver = 4.1.1
+	pkgrel = 1
+	url = https://support.brother.com/
+	arch = x86_64
+	arch = i686
+	license = GPL-2.0-or-later
+	license = LicenseRef-Brother
+	depends = cups
+	depends = ghostscript
+	depends = perl
+	options = !strip
+	options = !debug
+	backup = opt/brother/Printers/MFCB7810DW/inf/brMFCB7810DWrc
+	source = data.tar.xz
+	sha256sums = dabe6c90360a1d99a3b172f6611f47d660cc1d66e2d268a4c7d2659a6819a361
+
+pkgname = brother-mfc-b7810dw
