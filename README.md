@@ -1,14 +1,14 @@
 # arch-pkgbuilds
 
-Prywatne repozytorium paczek Arch Linux (`PKGBUILD`) budowane automatycznie przez GitHub Actions i publikowane na GitHub Pages.
+Personal Arch Linux `PKGBUILD` repository automatically built with GitHub Actions and published to GitHub Pages.
 
-## Dostępne pakiety
+## Available Packages
 
-- `brother-mfc-b7810dw` — sterownik LPR i CUPS dla drukarki Brother MFC-B7810DW (4.1.1)
+- `brother-mfc-b7810dw` — LPR and CUPS driver for the Brother MFC-B7810DW printer (4.1.1)
 
-## Konfiguracja `pacman` / `yay` / `paru`
+## `pacman` / `yay` / `paru` Configuration
 
-Dodaj poniższą sekcję do `/etc/pacman.conf`:
+Add the following section to `/etc/pacman.conf`:
 
 ```ini
 [memus]
@@ -16,10 +16,10 @@ SigLevel = Optional TrustAll
 Server = https://memus.github.io/arch-pkgbuilds/$arch
 ```
 
-Następnie odśwież bazę i zainstaluj pakiet:
+Then refresh the package database and install the package:
 
 ```bash
 sudo pacman -Sy brother-mfc-b7810dw
 ```
 
-Od tego momentu `pacman`, `yay` oraz `paru` będą automatycznie widzieć i aktualizować pakiety z tego repozytorium.
+From then on, `pacman`, `yay`, and `paru` will automatically find and update packages from this repository.
